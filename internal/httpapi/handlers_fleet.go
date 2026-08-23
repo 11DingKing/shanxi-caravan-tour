@@ -7,7 +7,11 @@ import (
 )
 
 func (s *Server) createVehicle(w http.ResponseWriter, r *http.Request) {
-	var in struct{ ID, Plate, Model string }
+	var in struct {
+		ID    string `json:"id"`
+		Plate string `json:"plate"`
+		Model string `json:"model"`
+	}
 	if json.NewDecoder(r.Body).Decode(&in) != nil {
 		writeError(w, 400, domain.ErrInvalidState)
 		return

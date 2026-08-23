@@ -9,9 +9,14 @@ import (
 
 func (s *Server) createBooking(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		UserID, RouteID, CampID, VehicleID, IdempotencyKey string
-		Guests                                             int
-		StartAt, EndAt                                     string
+		UserID         string `json:"user_id"`
+		RouteID        string `json:"route_id"`
+		CampID         string `json:"camp_id"`
+		VehicleID      string `json:"vehicle_id"`
+		IdempotencyKey string `json:"idempotency_key"`
+		Guests         int    `json:"guests"`
+		StartAt        string `json:"start_at"`
+		EndAt          string `json:"end_at"`
 	}
 	if json.NewDecoder(r.Body).Decode(&in) != nil {
 		writeError(w, 400, domain.ErrInvalidState)

@@ -15,7 +15,12 @@ func (s *Server) listRoutes(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"routes": xs})
 }
 func (s *Server) createRoute(w http.ResponseWriter, r *http.Request) {
-	var in struct{ ID, Name, Region, ActorID string }
+	var in struct {
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		Region  string `json:"region"`
+		ActorID string `json:"actor_id"`
+	}
 	if json.NewDecoder(r.Body).Decode(&in) != nil {
 		writeError(w, 400, domain.ErrInvalidState)
 		return

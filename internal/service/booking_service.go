@@ -37,6 +37,14 @@ func (s Bookings) Create(ctx context.Context, user domain.User, route, camp, veh
 	b := domain.Booking{ID: fmt.Sprintf("bk-%d", now.UnixNano()), UserID: user.ID, RouteID: route, CampID: camp, VehicleID: vehicle, Status: domain.BookingPending, Guests: guests, IdempotencyKey: key, StartAt: start, EndAt: end, Version: 1, CreatedAt: now, UpdatedAt: now}
 	p := domain.Payment{ID: "pay-" + b.ID, BookingID: b.ID, AmountCents: int64(guests) * 120000, Status: domain.PaymentPending, CreatedAt: now, UpdatedAt: now}
 	j := domain.Job{ID: "job-" + b.ID, Kind: "booking-expiry", Payload: b.ID, Status: "queued", RunAfter: end, CreatedAt: now, UpdatedAt: now}
+	var vehicleState domain.Vehicle
+	if vehicle != "" {
+		var err error
+		vehicleState, err = s.Vehicles.Get(ctx, vehicle)
+		if err != nil {
+			return b, err
+		}
+	}
 	vehicleValue := any(vehicle)
 	if vehicle == "" {
 		vehicleValue = nil
@@ -46,11 +54,7 @@ func (s Bookings) Create(ctx context.Context, user domain.User, route, camp, veh
 			return e
 		}
 		if vehicle != "" {
-			v, e := s.Vehicles.Get(ctx, vehicle)
-			if e != nil {
-				return e
-			}
-			if e = s.Vehicles.SetStatus(ctx, tx, vehicle, v.Status, domain.VehicleReserved, v.Version); e != nil {
+			if e := s.Vehicles.SetStatus(ctx, tx, vehicle, vehicleState.Status, domain.VehicleReserved, vehicleState.Version); e != nil {
 				return e
 			}
 		}

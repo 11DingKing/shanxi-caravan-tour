@@ -9,8 +9,9 @@ import (
 
 func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		ID, Name string
-		Role     domain.Role
+		ID   string      `json:"id"`
+		Name string      `json:"name"`
+		Role domain.Role `json:"role"`
 	}
 	if json.NewDecoder(r.Body).Decode(&in) != nil {
 		writeError(w, 400, domain.ErrInvalidState)
